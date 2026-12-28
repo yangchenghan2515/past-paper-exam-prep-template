@@ -1,0 +1,493 @@
+<!doctype html>
+<!-- Copyright 2026 yangchenghan2515 -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introductory Probability: last-minute exam prep</title>
+<style>
+:root {
+  --bg: #e9eeeb;
+  --surface: #fbfcfb;
+  --fg: #17201d;
+  --muted: #52605a;
+  --border: #bfcac5;
+  --accent: #b3261e;
+  --font-display: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-ui: ui-sans-serif, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --margin-col: 4.5rem;
+  --bar-h: 3.25rem;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 1.0625rem/1.6 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+h1, h2, h3, p, ol, ul, dl, dd, figure { margin: 0; }
+h1, h2 { font-family: var(--font-display); text-wrap: balance; }
+h3, .label { font: 600 .875rem/1.5 var(--font-ui); letter-spacing: .01em; color: var(--muted); }
+a { color: inherit; text-underline-offset: .2em; }
+button, summary, .routes label { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+math { font-size: 1.08em; direction: ltr; }
+
+/* Chinese fills the em box, so it needs looser leading and no negative tracking. */
+:root:lang(zh) {
+  --font-display: "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+  --font-body: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-ui: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+}
+:lang(zh) body { line-height: 1.75; }
+:lang(zh) h1, :lang(zh) h2 { line-height: 1.35; letter-spacing: 0; }
+
+/* The booklet: one sheet with a ruled margin down the inline-start side. */
+.sheet {
+  max-width: 68rem; margin: 2rem auto; background: var(--surface);
+  border: 1px solid var(--border);
+}
+.cover, .map, .topic {
+  display: grid; grid-template-columns: var(--margin-col) minmax(0, 1fr);
+}
+.in { border-inline-start: 1px solid var(--border); padding: 2.5rem clamp(1.25rem, 4vw, 3.5rem); min-width: 0; }
+.gutter { padding-block-start: 2.45rem; text-align: center; font: 700 1.75rem/1.2 var(--font-display); }
+.map, .topic { border-block-start: 1px solid var(--border); }
+
+/* Cover */
+.cover .in { padding-block: 3.5rem 2.5rem; }
+h1 { font-size: clamp(2.25rem, 6vw, 3.75rem); line-height: 1.05; letter-spacing: -.025em; }
+.demo { margin-block-start: .75rem; color: var(--muted); max-width: 60ch; }
+.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-block-start: 2.5rem; }
+.fields div { border-block-end: 1px solid var(--fg); padding-block-end: .4rem; }
+
+/* Sticky progress bar */
+.bar {
+  position: sticky; inset-block-start: 0; z-index: 2; min-height: var(--bar-h);
+  display: flex; align-items: center; gap: .5rem 1.25rem; flex-wrap: wrap;
+  padding: .5rem clamp(1.25rem, 3vw, 2rem);
+  background: var(--fg); color: var(--surface);
+  font: 500 .875rem/1.4 var(--font-ui);
+}
+.bar nav { display: flex; gap: .25rem; margin-inline-end: auto; }
+.bar a { display: grid; place-items: center; min-width: 2.25rem; min-height: 2.25rem; text-decoration: none; }
+.bar a:hover { text-decoration: underline; }
+.bar button {
+  min-height: 2.25rem; padding: 0 .85rem; font: inherit; color: inherit;
+  background: none; border: 1px solid currentColor; border-radius: 2px;
+}
+.bar button[aria-pressed="true"] { background: var(--surface); color: var(--fg); }
+.bar button:disabled { opacity: .55; cursor: default; }
+.bar :focus-visible { outline-color: var(--surface); }
+
+/* Marks map */
+h2 { font-size: 1.875rem; line-height: 1.2; letter-spacing: -.01em; }
+.map-note { color: var(--muted); max-width: 62ch; margin-block-start: .5rem; }
+.routes { border: 0; padding: 0; margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.routes legend { float: inline-start; margin-inline-end: 1rem; padding: 0; }
+.routes input { position: absolute; opacity: 0; }
+.routes label {
+  display: grid; place-items: center; min-height: 2.5rem; padding: 0 1rem; border: 1px solid var(--fg); border-radius: 2px;
+  font: 500 .9375rem/1 var(--font-ui);
+}
+.routes input:checked + label { background: var(--fg); color: var(--surface); }
+.routes input:focus-visible + label { outline: 2px solid var(--fg); outline-offset: 3px; }
+.advice { margin-block-start: 1rem; font-size: 1.25rem; line-height: 1.45; }
+table { width: 100%; border-collapse: collapse; margin-block-start: 1.5rem; }
+th, td { padding: .7rem .5rem; border-block-end: 1px solid var(--border); text-align: center; }
+thead th { font: 600 .875rem/1.4 var(--font-ui); color: var(--muted); border-block-end-color: var(--fg); }
+tbody th { text-align: start; font-weight: 400; }
+tbody th a { display: inline-block; padding-block: .1rem; }
+tfoot th, tfoot td { border-block-end: 0; font-weight: 700; text-align: center; }
+tfoot th { text-align: start; }
+td.m { background: color-mix(in srgb, var(--fg) calc(var(--v) / var(--max) * 20%), transparent); }
+td.f { white-space: nowrap; }
+.tick { width: 1.5rem; height: 1.25rem; margin-inline-end: .6rem; vertical-align: -.2rem; visibility: hidden; }
+.tick path { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; }
+tr.on .tick { visibility: visible; }
+
+/* Topic */
+.topic .in { padding-block-end: 3rem; }
+.worth { color: var(--muted); font: 500 .9375rem/1.5 var(--font-ui); margin-block-start: .25rem; }
+.pair { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2rem 2.5rem; align-items: start; margin-block-start: 1.75rem; }
+.know { border-block: 1px solid var(--fg); padding-block: 1rem 1.25rem; }
+.formula { overflow-x: auto; overflow-y: hidden; padding-block: .75rem .25rem; font-size: 1.1875rem; }
+.slip { padding-block-start: 1rem; }
+.slip .label { color: var(--accent); }
+.slip s { text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+/* Browsers do not draw text-decoration on MathML, so a struck formula needs its own line. */
+.slip s math { background: linear-gradient(var(--accent), var(--accent)) center / 100% 2px no-repeat; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slip p + p, .slip .label + p { margin-block-start: .5rem; }
+.how { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2rem 2.5rem; margin-block-start: 2rem; }
+.how ol, .how ul { padding-inline-start: 1.35rem; margin-block-start: .4rem; }
+.how li + li { margin-block-start: .35rem; }
+.small-ex { margin-block-start: 1.75rem; max-width: 66ch; }
+
+/* Questions, set like the paper itself */
+.qs { margin-block-start: 2.25rem; border-block-start: 1px solid var(--fg); padding-block-start: 1rem; }
+.q { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; column-gap: 1rem; padding-block: 1.1rem; }
+.q + .q { border-block-start: 1px solid var(--border); }
+.q .ref { font-weight: 700; }
+.q > p, details p, .small-ex p { min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.q img { display: block; max-width: 100%; height: auto; margin-block-start: .75rem; }
+.q .marks { white-space: nowrap; font-weight: 700; }
+.q .reply { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .5rem 1.5rem; margin-block-start: .5rem; }
+summary { font: 600 .9375rem/1.5 var(--font-ui); padding-block: .4rem; width: max-content; }
+details p { max-width: 62ch; padding-block: .25rem .5rem; }
+.rate { display: flex; }
+.rate button {
+  min-height: 2.25rem; padding: 0 .8rem; font: 500 .875rem/1 var(--font-ui); color: var(--fg);
+  background: none; border: 1px solid var(--muted);
+}
+.rate button:first-child { border-radius: 2px 0 0 2px; }
+.rate button:last-child { border-radius: 0 2px 2px 0; margin-inline-start: -1px; }
+.rate button:hover { border-color: var(--fg); position: relative; }
+.rate button[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--surface); }
+.rate [data-rate="shaky"][aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.shaky-only .q:not(.is-shaky), .shaky-only .topic:not(:has(.is-shaky)), .shaky-only .how, .shaky-only .small-ex { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  tr.on .tick path { animation: tick .35s ease-out; }
+  @keyframes tick { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+}
+@media (max-width: 760px) {
+  :root { --margin-col: 2.25rem; }
+  .sheet { margin: 0; border-inline: 0; }
+  .gutter { font-size: 1.25rem; padding-block-start: 1.8rem; }
+  .in { padding: 1.75rem 1rem; }
+  .fields, .pair, .how { grid-template-columns: minmax(0, 1fr); }
+  .fields { gap: 1rem; }
+  .pair, .how { gap: 1.25rem; }
+  .slip { padding-block-start: 0; }
+  h2 { font-size: 1.5rem; }
+  table { font-size: .9375rem; }
+  th, td { padding-inline: .15rem; }
+  thead th { font-size: .75rem; }
+  .tick { width: 1.1rem; margin-inline-end: .3rem; }
+  tbody th a { display: inline; }
+  .q { grid-template-columns: 2.25rem minmax(0, 1fr) auto; column-gap: .5rem; }
+  .q .reply { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
+  .routes legend { float: none; width: 100%; margin-block-end: .5rem; }
+  .bar { gap: 0 .75rem; padding-block: .35rem; }
+  .bar nav { width: 100%; }
+  #tally { margin-inline-end: auto; }
+  #print { display: none; }
+  .formula { font-size: 1rem; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: none; font-size: 10pt; }
+  .sheet { border: 0; margin: 0; max-width: none; }
+  .bar, .routes, .rate, summary { display: none; }
+  .in { padding-block: 5mm; }
+  .cover .in { padding-block-start: 0; }
+  .pair, .how { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); column-gap: 1.5rem; }
+  .formula { font-size: 10.5pt; overflow: visible; }
+  .q > p, details p, .small-ex p { overflow: visible; }
+  .worth { break-before: avoid; break-after: avoid; }
+  tr.on .tick path { animation: none; }
+  .know, .slip, .q, tr { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="sheet">
+
+<header class="cover" data-od-id="cover">
+  <div class="gutter" aria-hidden="true"></div>
+  <div class="in">
+    <h1>Introductory Probability</h1>
+    <p class="demo">Last-minute exam prep from three mock papers. The course, the papers and the questions are invented for this demo.</p>
+    <dl class="fields">
+      <div><dt class="label">Built from</dt><dd>Mock papers A, B and C</dd></div>
+      <div><dt class="label">Marks</dt><dd>20 in each paper</dd></div>
+      <div><dt class="label">Questions</dt><dd>12, all included</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="bar" data-od-id="progress">
+  <nav aria-label="Topics">
+    <a href="#map" aria-label="Marks map">Map</a>
+    <a href="#t1" aria-label="Topic 1">1</a>
+    <a href="#t2" aria-label="Topic 2">2</a>
+    <a href="#t3" aria-label="Topic 3">3</a>
+    <a href="#t4" aria-label="Topic 4">4</a>
+  </nav>
+  <span id="tally" role="status">0 of 12 questions checked</span>
+  <button type="button" id="only" aria-pressed="false" disabled>Shaky only</button>
+  <button type="button" id="print">Print with answers</button>
+</div>
+
+<main>
+<section class="map" id="map" data-od-id="marks-map">
+  <div class="gutter" aria-hidden="true"></div>
+  <div class="in">
+    <h2>What comes up most</h2>
+    <p class="map-note">Marks per topic in each mock paper, highest total first. A darker cell means more marks.</p>
+    <fieldset class="routes">
+      <legend class="label">Time left</legend>
+      <input type="radio" name="route" id="r2" value="2" checked><label for="r2">One evening</label>
+      <input type="radio" name="route" id="r3" value="3"><label for="r3">One day</label>
+      <input type="radio" name="route" id="r4" value="4"><label for="r4">Several days</label>
+    </fieldset>
+    <p class="advice" id="advice" aria-live="polite">Start with topics 1 and 2. They carried 36 of the 60 marks.</p>
+    <table style="--max:9" data-unit="marks">
+      <thead><tr><th scope="col" style="text-align:start">Topic</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">Marks</th><th scope="col">Asked in</th></tr></thead>
+      <tbody>
+        <tr class="on" data-total="21"><th scope="row"><svg class="tick" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 11 L8 18 L22 2"/></svg><a href="#t1">1. Bayes’ rule</a></th><td class="m" style="--v:6">6</td><td class="m" style="--v:9">9</td><td class="m" style="--v:6">6</td><td>21</td><td class="f">3 of 3</td></tr>
+        <tr class="on" data-total="15"><th scope="row"><svg class="tick" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 11 L8 18 L22 2"/></svg><a href="#t2">2. Binomial and Poisson counts</a></th><td class="m" style="--v:5">5</td><td class="m" style="--v:4">4</td><td class="m" style="--v:6">6</td><td>15</td><td class="f">3 of 3</td></tr>
+        <tr data-total="15"><th scope="row"><svg class="tick" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 11 L8 18 L22 2"/></svg><a href="#t3">3. Expectation and variance</a></th><td class="m" style="--v:5">5</td><td class="m" style="--v:7">7</td><td class="m" style="--v:3">3</td><td>15</td><td class="f">3 of 3</td></tr>
+        <tr data-total="9"><th scope="row"><svg class="tick" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 11 L8 18 L22 2"/></svg><a href="#t4">4. Normal approximation</a></th><td class="m" style="--v:4">4</td><td><span aria-label="not asked">–</span></td><td class="m" style="--v:5">5</td><td>9</td><td class="f">2 of 3</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">All topics</th><td>20</td><td>20</td><td>20</td><td>60</td><td></td></tr></tfoot>
+    </table>
+  </div>
+</section>
+
+<section class="topic" id="t1" data-od-id="topic-1">
+  <div class="gutter" aria-hidden="true">1</div>
+  <div class="in">
+    <h2>Bayes’ rule</h2>
+    <p class="worth">Asked in 3 of 3 papers, 21 of 60 marks</p>
+    <div class="pair">
+      <div class="know">
+        <h3>Know by heart</h3>
+        <div class="formula"><math display="block"><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>∣</mo><mi>B</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>B</mi><mo>∣</mo><mi>A</mi><mo>)</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo></mrow><mrow><mi>P</mi><mo>(</mo><mi>B</mi><mo>∣</mo><mi>A</mi><mo>)</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo><mo>+</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>∣</mo><msup><mi>A</mi><mi>c</mi></msup><mo>)</mo><mi>P</mi><mo>(</mo><msup><mi>A</mi><mi>c</mi></msup><mo>)</mo></mrow></mfrac></mrow></math></div>
+        <p>It comes from P(A | B) = P(A and B) / P(B). A and B are independent when P(A and B) = P(A) P(B).</p>
+      </div>
+      <aside class="slip">
+        <p class="label">Common slip</p>
+        <p><s>The test catches 95% of faults, so a flagged part is 95% likely to be faulty.</s></p>
+        <p>95% is the chance of a flag given a fault. You want the reverse, so start from how rare faults are.</p>
+      </aside>
+    </div>
+    <div class="how">
+      <div><h3>Routine</h3>
+        <ol><li>Name the event you want and the evidence you have.</li><li>Write the prior for every case and check that they sum to 1.</li><li>Multiply each prior by the chance of the evidence in that case.</li><li>Divide the case you want by the sum of all cases.</li></ol></div>
+      <div><h3>Wording that points here</h3>
+        <ul><li>“A flagged part is chosen”</li><li>“Given that the message contains”</li><li>“Which machine did it come from?”</li></ul></div>
+    </div>
+    <div class="small-ex"><h3>Smallest example</h3>
+      <p>Bag 1 holds one red and one blue ball, bag 2 holds two red. You pick a bag at random and draw red. The chance it was bag 2 is <math displaystyle="true"><mfrac><mrow><mn>0.5</mn><mo>×</mo><mn>1</mn></mrow><mrow><mn>0.5</mn><mo>×</mo><mn>0.5</mn><mo>+</mo><mn>0.5</mn><mo>×</mo><mn>1</mn></mrow></mfrac><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac></math>.</p></div>
+    <div class="qs"><h3>Questions</h3>
+      <div class="q" id="A1"><span class="ref">A1</span><p>A test flags 95% of faulty parts and 2% of good parts. 1% of all parts are faulty. A part is flagged. Find the probability that it is faulty.</p><span class="marks">[6]</span>
+        <div class="reply"><details><summary>Answer</summary><p><math displaystyle="true"><mfrac><mrow><mn>0.95</mn><mo>×</mo><mn>0.01</mn></mrow><mrow><mn>0.95</mn><mo>×</mo><mn>0.01</mn><mo>+</mo><mn>0.02</mn><mo>×</mo><mn>0.99</mn></mrow></mfrac><mo>=</mo><mfrac><mn>0.0095</mn><mn>0.0293</mn></mfrac><mo>≈</mo><mn>0.324</mn></math>. About two flags in three are false alarms.</p></details></div></div>
+      <div class="q" id="B1"><span class="ref">B1</span><p>Machine 1 makes 60% of the bolts and 3% of its bolts are defective. Machine 2 makes the rest, with 5% defective. A bolt is defective. Find the probability that machine 2 made it.</p><span class="marks">[5]</span>
+        <div class="reply"><details><summary>Answer</summary><p><math displaystyle="true"><mfrac><mrow><mn>0.05</mn><mo>×</mo><mn>0.4</mn></mrow><mrow><mn>0.03</mn><mo>×</mo><mn>0.6</mn><mo>+</mo><mn>0.05</mn><mo>×</mo><mn>0.4</mn></mrow></mfrac><mo>=</mo><mfrac><mn>0.020</mn><mn>0.038</mn></mfrac><mo>≈</mo><mn>0.526</mn></math>.</p></details></div></div>
+      <div class="q" id="B4"><span class="ref">B4</span><p>P(A) = 0.5, P(B) = 0.4 and P(A and B) = 0.2. Decide whether A and B are independent, and find <span style="white-space:nowrap">P(A | not B)</span>.</p><span class="marks">[4]</span>
+        <div class="reply"><details><summary>Answer</summary><p>Independent, because 0.5 × 0.4 = 0.2. Then P(A | not B) = (0.5 − 0.2) / 0.6 = 0.5, the same as P(A).</p></details></div></div>
+      <div class="q" id="C2"><span class="ref">C2</span><p>30% of messages are spam. The word “invoice” appears in 20% of spam and in 4% of other messages. A message contains it. Find the probability that it is spam.</p><span class="marks">[6]</span>
+        <div class="reply"><details><summary>Answer</summary><p><math displaystyle="true"><mfrac><mrow><mn>0.2</mn><mo>×</mo><mn>0.3</mn></mrow><mrow><mn>0.2</mn><mo>×</mo><mn>0.3</mn><mo>+</mo><mn>0.04</mn><mo>×</mo><mn>0.7</mn></mrow></mfrac><mo>=</mo><mfrac><mn>0.060</mn><mn>0.088</mn></mfrac><mo>≈</mo><mn>0.682</mn></math>.</p></details></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="t2" data-od-id="topic-2">
+  <div class="gutter" aria-hidden="true">2</div>
+  <div class="in">
+    <h2>Binomial and Poisson counts</h2>
+    <p class="worth">Asked in 3 of 3 papers, 15 of 60 marks</p>
+    <div class="pair">
+      <div class="know">
+        <h3>Know by heart</h3>
+        <div class="formula"><math display="block"><mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></mrow><msup><mi>p</mi><mi>k</mi></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow></math></div>
+        <div class="formula"><math display="block"><mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi></mrow></msup><mfrac><msup><mi>λ</mi><mi>k</mi></msup><mrow><mi>k</mi><mo>!</mo></mrow></mfrac></mrow></math></div>
+      </div>
+      <aside class="slip">
+        <p class="label">Common slip</p>
+        <p><s>Three calls an hour, so λ = 3 for the next 30 minutes.</s></p>
+        <p>Scale the rate to the window first. For 30 minutes, λ = 1.5.</p>
+      </aside>
+    </div>
+    <div class="how">
+      <div><h3>Routine</h3>
+        <ol><li>A fixed number of tries is binomial. Events over time or space are Poisson.</li><li>Write down n and p, or scale λ to the window.</li><li>For “at least” and “more than”, work out the complement.</li><li>Round only on the last line.</li></ol></div>
+      <div><h3>Wording that points here</h3>
+        <ul><li>“Each fails independently”</li><li>“Per hour”, “per page”</li><li>“At least two of the twelve”</li></ul></div>
+    </div>
+    <div class="small-ex"><h3>Smallest example</h3>
+      <p>Toss a fair coin twice. The chance of at least one head is 1 − 0.5² = 0.75.</p></div>
+    <div class="qs"><h3>Questions</h3>
+      <div class="q" id="A2"><span class="ref">A2</span><p>A device has 12 components. Each fails independently with probability 0.1. Find the probability that at least two fail.</p><span class="marks">[5]</span>
+        <div class="reply"><details><summary>Answer</summary><p>1 − 0.9<sup>12</sup> − 12 × 0.1 × 0.9<sup>11</sup> = 1 − 0.2824 − 0.3766 ≈ 0.341.</p></details></div></div>
+      <div class="q" id="B2"><span class="ref">B2</span><p>Calls arrive as a Poisson process at 3 per hour. Find the probability of no calls in the next 30 minutes.</p><span class="marks">[4]</span>
+        <div class="reply"><details><summary>Answer</summary><p>For half an hour λ = 1.5, so the probability is e<sup>−1.5</sup> ≈ 0.223.</p></details></div></div>
+      <div class="q" id="C1"><span class="ref">C1</span><p>Each of 2000 chips is defective independently with probability 0.001. Use a Poisson approximation to find the probability of more than three defective chips.</p><span class="marks">[6]</span>
+        <div class="reply"><details><summary>Answer</summary><p>λ = 2000 × 0.001 = 2. Then 1 − e<sup>−2</sup>(1 + 2 + 2 + 4/3) = 1 − 0.8571 ≈ 0.143.</p></details></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="t3" data-od-id="topic-3">
+  <div class="gutter" aria-hidden="true">3</div>
+  <div class="in">
+    <h2>Expectation and variance</h2>
+    <p class="worth">Asked in 3 of 3 papers, 15 of 60 marks</p>
+    <div class="pair">
+      <div class="know">
+        <h3>Know by heart</h3>
+        <div class="formula"><math display="block"><mrow><mi>E</mi><mo>[</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mi>Y</mi><mo>+</mo><mi>c</mi><mo>]</mo><mo>=</mo><mi>a</mi><mi>E</mi><mo>[</mo><mi>X</mi><mo>]</mo><mo>+</mo><mi>b</mi><mi>E</mi><mo>[</mo><mi>Y</mi><mo>]</mo><mo>+</mo><mi>c</mi></mrow></math></div>
+        <div class="formula"><math display="block"><mrow><mi>Var</mi><mo>(</mo><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mi>Y</mi><mo>+</mo><mi>c</mi><mo>)</mo><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mi>Var</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mi>Var</mi><mo>(</mo><mi>Y</mi><mo>)</mo></mrow></math></div>
+        <p>The second line needs X and Y independent. The first never does.</p>
+      </div>
+      <aside class="slip">
+        <p class="label">Common slip</p>
+        <p><s><math><mi>Var</mi><mo>(</mo><mi>X</mi><mo>−</mo><mi>Y</mi><mo>)</mo><mo>=</mo><mi>Var</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>−</mo><mi>Var</mi><mo>(</mo><mi>Y</mi><mo>)</mo></math></s></p>
+        <p>The minus sign gets squared. For independent X and Y the variances add.</p>
+      </aside>
+    </div>
+    <div class="how">
+      <div><h3>Routine</h3>
+        <ol><li>Write the quantity as a sum of simple pieces.</li><li>Add the expectations.</li><li>For a variance, check independence, then square each coefficient.</li><li>Drop added constants from the variance.</li></ol></div>
+      <div><h3>Wording that points here</h3>
+        <ul><li>“Expected number of people who”</li><li>“X and Y are independent with mean”</li><li>E[X²] is given, so use E[X²] − E[X]²</li></ul></div>
+    </div>
+    <div class="small-ex"><h3>Smallest example</h3>
+      <p>Var(X) = 2. Then Var(3X + 7) = 9 × 2 = 18, because the 7 only shifts X.</p></div>
+    <div class="qs"><h3>Questions</h3>
+      <div class="q" id="A3"><span class="ref">A3</span><p>X has mean 4 and variance 9. Y has mean 1 and variance 4. They are independent. Find the mean and variance of 2X − 3Y + 5.</p><span class="marks">[5]</span>
+        <div class="reply"><details><summary>Answer</summary><p>Mean: 2 × 4 − 3 × 1 + 5 = 10. Variance: 4 × 9 + 9 × 4 = 72.</p></details></div></div>
+      <div class="q" id="B3"><span class="ref">B3</span><p>Ten people put their hats in a box and each takes one at random. Find the expected number who get their own hat. Explain why the draws do not need to be independent.</p><span class="marks">[7]</span>
+        <div class="reply"><details><summary>Answer</summary><p>Let I<sub>k</sub> be 1 if person k gets their own hat. E[I<sub>k</sub>] = 1/10, so the expected number is 10 × 1/10 = 1. Expectations add for any random variables, dependent or not.</p></details></div></div>
+      <div class="q" id="C3"><span class="ref">C3</span><p>E[X] = 2 and E[X²] = 7. Find Var(3X).</p><span class="marks">[3]</span>
+        <div class="reply"><details><summary>Answer</summary><p>Var(X) = 7 − 2² = 3, so Var(3X) = 9 × 3 = 27.</p></details></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="topic" id="t4" data-od-id="topic-4">
+  <div class="gutter" aria-hidden="true">4</div>
+  <div class="in">
+    <h2>Normal approximation</h2>
+    <p class="worth">Asked in 2 of 3 papers, 9 of 60 marks</p>
+    <div class="pair">
+      <div class="know">
+        <h3>Know by heart</h3>
+        <div class="formula"><math display="block"><mrow><mi>Z</mi><mo>=</mo><mfrac><mrow><mover><mi>X</mi><mo stretchy="false">¯</mo></mover><mo>−</mo><mi>μ</mi></mrow><mrow><mi>σ</mi><mo>/</mo><msqrt><mi>n</mi></msqrt></mrow></mfrac></mrow></math></div>
+        <p>For n independent readings with mean μ and standard deviation σ. When n is large, Z is approximately N(0, 1).</p>
+      </div>
+      <aside class="slip">
+        <p class="label">Common slip</p>
+        <p><s>Divide by σ, even for an average of n readings.</s></p>
+        <p>An average spreads less than one reading. Its standard deviation is σ/√n.</p>
+      </aside>
+    </div>
+    <div class="how">
+      <div><h3>Routine</h3>
+        <ol><li>Decide whether the question asks about one value, a sum or an average.</li><li>Write its mean and standard deviation: σ√n for a sum, σ/√n for an average.</li><li>For a whole-number count, shift the boundary by 0.5.</li><li>Standardise, then check which tail you need.</li></ol></div>
+      <div><h3>Wording that points here</h3>
+        <ul><li>“The average of 100 readings”</li><li>“Find approximately”</li><li>“Tossed 400 times”</li></ul></div>
+    </div>
+    <div class="small-ex"><h3>Smallest example</h3>
+      <p>σ = 6 and n = 36. The average has standard deviation 6/√36 = 1.</p></div>
+    <div class="qs"><h3>Questions</h3>
+      <div class="q" id="A4"><span class="ref">A4</span><p>100 independent readings have mean 50 and standard deviation 8. Find the approximate probability that their average exceeds 51.</p><span class="marks">[4]</span>
+        <div class="reply"><details><summary>Answer</summary><p>The average has standard deviation 8/10 = 0.8, so z = 1/0.8 = 1.25 and the probability is 1 − 0.8944 ≈ 0.106.</p></details></div></div>
+      <div class="q" id="C4"><span class="ref">C4</span><p>A fair coin is tossed 400 times. Use a continuity correction to approximate the probability of at least 215 heads.</p><span class="marks">[5]</span>
+        <div class="reply"><details><summary>Answer</summary><p>Mean 200, standard deviation √(400 × 0.25) = 10. Then z = (214.5 − 200)/10 = 1.45 and the probability is 1 − 0.9265 ≈ 0.074.</p></details></div></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+(function () {
+  var KEY = 'revision-sheet:' + document.title;
+  var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+  var unit = document.querySelector('table').dataset.unit;
+  var questions = $$('.q'), rows = $$('tbody tr'), only = document.getElementById('only');
+  var saved = {};
+  // Sandboxed previews can refuse storage. The sheet still works, it just forgets.
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+
+  function render() {
+    var shaky = 0, checked = 0;
+    questions.forEach(function (q) {
+      var r = saved[q.id];
+      if (r) checked++;
+      if (r === 'shaky') shaky++;
+      q.classList.toggle('is-shaky', r === 'shaky');
+      q.querySelectorAll('[data-rate]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.rate === r));
+      });
+    });
+    document.getElementById('tally').textContent =
+      checked + ' of ' + questions.length + ' questions checked' + (shaky ? ', ' + shaky + ' shaky' : '');
+    only.disabled = !shaky;
+    if (!shaky) setOnly(false);
+  }
+
+  function setOnly(on) {
+    document.body.classList.toggle('shaky-only', on);
+    only.setAttribute('aria-pressed', String(on));
+  }
+
+  questions.forEach(function (q) {
+    var box = document.createElement('div');
+    box.className = 'rate';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'How did ' + q.id + ' go?');
+    [['got', 'Got it'], ['shaky', 'Shaky']].forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.dataset.rate = o[0]; b.textContent = o[1];
+      b.addEventListener('click', function () {
+        if (saved[q.id] === o[0]) delete saved[q.id]; else saved[q.id] = o[0];
+        save(); render();
+      });
+      box.appendChild(b);
+    });
+    q.querySelector('.reply').appendChild(box);
+  });
+
+  function setRoute(n) {
+    var sum = 0, all = 0;
+    rows.forEach(function (row, i) {
+      var t = Number(row.dataset.total);
+      all += t; if (i < n) sum += t;
+      row.classList.toggle('on', i < n);
+    });
+    document.getElementById('advice').textContent = n >= rows.length
+      ? 'Work through all ' + n + ' topics in order, then redo every question you marked shaky.'
+      : (n === 1 ? 'Start with topic 1. It' : 'Start with topics ' + (n === 2 ? '1 and 2' : '1 to ' + n) + '. They')
+        + ' carried ' + sum + ' of the ' + all + ' ' + unit + '.';
+  }
+  $$('input[name="route"]').forEach(function (r) {
+    r.addEventListener('change', function () { setRoute(Number(r.value)); });
+  });
+
+  // Plain scrollTo: hash navigation and element-level scrolling can move the host page in an embedded preview.
+  $$('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var target = document.getElementById(a.getAttribute('href').slice(1));
+      if (!target) return;
+      e.preventDefault();
+      if (!target.getClientRects().length) setOnly(false);
+      var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var bar = document.querySelector('.bar').offsetHeight;
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - bar + 1, behavior: calm ? 'auto' : 'smooth' });
+      target.tabIndex = -1; target.focus({ preventScroll: true });
+    });
+  });
+
+  only.addEventListener('click', function () { setOnly(only.getAttribute('aria-pressed') !== 'true'); });
+
+  var closed = [];
+  window.addEventListener('beforeprint', function () {
+    $$('details:not([open])').forEach(function (d) { closed.push(d); d.open = true; });
+  });
+  window.addEventListener('afterprint', function () { closed.forEach(function (d) { d.open = false; }); closed = []; });
+  document.getElementById('print').addEventListener('click', function () { window.print(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
